@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  name           String?
+  passwordHash   String?
+  role           String         @default("customer")
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  subscriptions  Subscription[]
+  purchases      Purchase[]
+  onboarding     Onboarding?
+  contentKits    ContentKit[]
+  emailLogs      EmailLog[]
+}
+
+model Lead {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  businessType     String?
+  tone             String?
+  leadMagnet       String?
+  emailSequenceStep Int     @default(0)
+  createdAt        DateTime @default(now())
+}
+
+model Subscription {
+  id                  String   @id @default(cuid())
+  userId              String
+  stripeSubscriptionId String? @unique
+  stripeCustomerId    String?
+  plan                String
+  status              String
+  currentPeriodEnd    DateTime?
+  cancelAtPeriodEnd   Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Purchase {
+  id              String   @id @default(cuid())
+  userId          String
+  stripeSessionId String?  @unique
+  product         String
+  amount          Int
+  status          String   @default("completed")
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Onboarding {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  businessName    String
+  businessType    String
+  website         String?
+  city            String?
+  targetCustomer  String?
+  productsServices String?
+  currentOffers   String?
+  brandTone       String
+  neverSay        String?
+  monthlyGoal     String?
+  socialPlatforms String?
+  upcomingEvents  String?
+  favoriteWords   String?
+  competitors     String?
+  story           String?
+  completed       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ContentKit {
+  id          String   @id @default(cuid())
+  userId      String
+  month       Int
+  year        Int
+  plan        String
+  status      String   @default("generating")
+  kitData     String
+  pdfUrl      String?
+  csvUrl      String?
+  createdAt   DateTime @default(now())
+  generatedAt DateTime?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EmailLog {
+  id        String         @id @default(cuid())
+  userId    String?
+  leadId    String?
+  email     String
+  type      String
+  status    String
+  createdAt DateTime       @default(now())
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model MarketingContent {
+  id          String   @id @default(cuid())
+  weekStart   DateTime
+  contentType String
+  title       String?
+  content     String
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  referrer  String?
+  sessionId String?
+  createdAt DateTime @default(now())
+}
